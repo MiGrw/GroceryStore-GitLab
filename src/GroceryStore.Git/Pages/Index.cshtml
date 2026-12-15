@@ -1,0 +1,35 @@
+@page
+@using GroceryStore.Git.Models
+@{
+    Layout = null;
+    var statuses = Enum.GetValues<OrderStatus>();
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GroceryStore.Git — жизненный цикл заказа</title>
+    <link rel="stylesheet" href="~/site.css" />
+</head>
+<body>
+<div class="page">
+    <header class="hero">
+        <div>
+            <div class="eyebrow">Учебный проект GroceryStore</div>
+            <h1>Жизненный цикл заказа</h1>
+            <p class="subtitle">Статусы заказа магазина продуктов</p>
+        </div>
+    </header>
+    <section class="panel">
+        <h2>Статусы заказа</h2>
+        <div class="chip-list">
+            @foreach (var status in statuses)
+            {
+                <span class="chip created">@status</span>
+            }
+        </div>
+    </section>
+</div>
+</body>
+</html>
