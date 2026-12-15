@@ -1,8 +1,16 @@
 @page
 @using GroceryStore.Git.Models
+@using GroceryStore.Git.Services
 @{
     Layout = null;
-    var statuses = Enum.GetValues<OrderStatus>();
+    var chain = new[]
+    {
+        OrderStatus.Created,
+        OrderStatus.Paid,
+        OrderStatus.Assembling,
+        OrderStatus.Delivering,
+        OrderStatus.Delivered
+    };
 }
 <!DOCTYPE html>
 <html lang="ru">
@@ -18,17 +26,31 @@
         <div>
             <div class="eyebrow">Учебный проект GroceryStore</div>
             <h1>Жизненный цикл заказа</h1>
-            <p class="subtitle">Статусы заказа магазина продуктов</p>
+            <p class="subtitle">Цепочка статусов заказа магазина продуктов</p>
         </div>
     </header>
     <section class="panel">
-        <h2>Статусы заказа</h2>
-        <div class="chip-list">
-            @foreach (var status in statuses)
+        <h2>Цепочка статусов</h2>
+        <div class="chain">
+            @for (var i = 0; i < chain.Length; i++)
             {
-                <span class="chip created">@status</span>
+                var status = chain[i];
+                var css = status switch
+                {
+                    OrderStatus.Paid => "paid",
+                    OrderStatus.Assembling => "assembling",
+                    OrderStatus.Delivering => "delivering",
+                    OrderStatus.Delivered => "delivered",
+                    _ => "created"
+                };
+                if (i > 0)
+                {
+                    <span class="chain-arrow">→</span>
+                }
+                <span class="status @css">@status.GetDisplayName()</span>
             }
         </div>
+        <p class="note">Переходы выполняются только в допустимом порядке; первый и последний статусы задают начало и завершение заказа.</p>
     </section>
 </div>
 </body>
