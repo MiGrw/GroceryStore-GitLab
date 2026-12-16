@@ -3,14 +3,7 @@
 @using GroceryStore.Git.Services
 @{
     Layout = null;
-    var chain = new[]
-    {
-        OrderStatus.Created,
-        OrderStatus.Paid,
-        OrderStatus.Assembling,
-        OrderStatus.Delivering,
-        OrderStatus.Delivered
-    };
+    var statuses = Enum.GetValues<OrderStatus>();
 }
 <!DOCTYPE html>
 <html lang="ru">
@@ -24,33 +17,28 @@
 <div class="page">
     <header class="hero">
         <div>
-            <div class="eyebrow">Учебный проект GroceryStore</div>
+            <div class="eyebrow">Учебный проект GroceryStore · ветка feature/cancel</div>
             <h1>Жизненный цикл заказа</h1>
-            <p class="subtitle">Цепочка статусов заказа магазина продуктов</p>
+            <p class="subtitle">Допустимые переходы и отмена заказов</p>
         </div>
     </header>
     <section class="panel">
-        <h2>Цепочка статусов</h2>
-        <div class="chain">
-            @for (var i = 0; i < chain.Length; i++)
+        <h2>Доступные переходы</h2>
+        <table class="flow-table">
+            <thead>
+                <tr><th>Текущий статус</th><th>Доступные следующие статусы</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var status in statuses)
             {
-                var status = chain[i];
-                var css = status switch
-                {
-                    OrderStatus.Paid => "paid",
-                    OrderStatus.Assembling => "assembling",
-                    OrderStatus.Delivering => "delivering",
-                    OrderStatus.Delivered => "delivered",
-                    _ => "created"
-                };
-                if (i > 0)
-                {
-                    <span class="chain-arrow">→</span>
-                }
-                <span class="status @css">@status.GetDisplayName()</span>
+                <tr>
+                    <td>@status.GetDisplayName()</td>
+                    <td>@string.Join(", ", OrderStatusFlow.NextStatuses(status).Select(x => x.GetDisplayName()))</td>
+                </tr>
             }
-        </div>
-        <p class="note">Переходы выполняются только в допустимом порядке; первый и последний статусы задают начало и завершение заказа.</p>
+            </tbody>
+        </table>
+        <p class="note">Отмена заказа разрешена из статусов «Создан», «Оплачен» и «Собирается». Доставленный заказ отменить нельзя.</p>
     </section>
 </div>
 </body>
