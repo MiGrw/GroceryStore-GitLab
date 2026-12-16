@@ -13,11 +13,18 @@ public static class OrderStatusFlow
 
         return from switch
         {
-            OrderStatus.Created => to is OrderStatus.Paid or OrderStatus.Assembling,
-            OrderStatus.Paid => to is OrderStatus.Assembling,
-            OrderStatus.Assembling => to is OrderStatus.Delivering,
+            OrderStatus.Created => to is OrderStatus.Paid or OrderStatus.Assembling or OrderStatus.Cancelled,
+            OrderStatus.Paid => to is OrderStatus.Assembling or OrderStatus.Cancelled,
+            OrderStatus.Assembling => to is OrderStatus.Delivering or OrderStatus.Cancelled,
             OrderStatus.Delivering => to is OrderStatus.Delivered,
             _ => false
         };
+    }
+
+    public static IReadOnlyList<OrderStatus> NextStatuses(OrderStatus from)
+    {
+        return Enum.GetValues<OrderStatus>()
+            .Where(status => status != from && CanTransition(from, status))
+            .ToList();
     }
 }
